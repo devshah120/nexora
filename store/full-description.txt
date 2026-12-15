@@ -1,0 +1,42 @@
+NEXORA by BondByte puts your ERP and HRMS in your pocket. Check sales, stock and approvals, run payroll and manage your own attendance and leave, wherever you are.
+
+NEXORA is the mobile companion to your NEXORA workspace. Sign in with the account your company gave you, and you see only the modules and actions your role allows.
+
+BUSINESS AT A GLANCE
+• Dashboard with key figures and trends for your business
+• Reports you can open, filter and read on the move
+
+SALES & PURCHASE
+• Create and view quotations, orders, challans, invoices and returns
+• Follow each document from draft to posted
+• Record and look up payments and receipts
+• See POS bills from your counters
+
+STOCK
+• Check stock levels across warehouses
+• Scan a barcode with your camera to find an item instantly
+
+APPROVALS
+• Approve, reject or send back requests from anywhere
+• Leave, claims, advances, attendance corrections, payroll runs, sales and purchase documents
+• Notifications as soon as something needs your decision
+
+PAYROLL (FOR HR)
+• Review payroll runs and payslips
+• Open salary slip PDFs on your phone
+
+EMPLOYEE SELF-SERVICE
+• Mark attendance and view your monthly record
+• Apply for leave and track your balances
+• Download your payslips
+• Submit expense claims and request advances
+• See your team's requests if you are a reporting manager
+
+SECURE BY DESIGN
+• Encrypted sign-in session stored in the Android Keystore
+• HTTPS-only connection to your NEXORA server
+• Role-based access: every action is checked by the server
+
+NEXORA is built for Indian manufacturers, wholesalers and retailers, with GST-ready documents and amounts shown exactly as your books record them.
+
+A NEXORA workspace is required. To get one for your company, contact BondByte.
