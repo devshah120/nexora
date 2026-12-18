@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/auth/session.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
@@ -13,6 +14,7 @@ import '../approvals/data/approval_repository.dart';
 import '../geofence/presentation/geofence_screen.dart';
 import '../geofence/service/geofence_tracker.dart';
 import '../hr/data/hr_repository.dart';
+import '../location/location_gate.dart';
 import '../notifications/notification_repository.dart';
 
 /// Bottom navigation: Home · Modules · Approvals · Payroll · Profile.
@@ -74,6 +76,9 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     if (state == AppLifecycleState.resumed) {
       _refreshBadges();
       _resumeTracking();
+      // Turned off while away: the router goes back to the location screen.
+      final me = ref.read(meProvider);
+      if (me != null && needsLocation(me)) ref.read(locationGateProvider.notifier).check();
     }
   }
 

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+
+import '../../location/location_gate.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -594,7 +596,11 @@ Future<void> promptWorkLocationOnLaunch(BuildContext context, WidgetRef ref) asy
   final st = ref.read(geofenceTrackerProvider);
   if (st.running || st.phase == TrackerPhase.starting) return;
   await t.start(); // never prompts: works out whether this person is tracked
-  if (!context.mounted || ref.read(geofenceTrackerProvider).phase != TrackerPhase.needsPermission) return;
+  if (!context.mounted) return;
+  final now = ref.read(geofenceTrackerProvider);
+  // Just allowed on the location screen: an assigned employee still has to be asked for "Allow all the time".
+  final askBackground = ref.read(locationGateProvider.notifier).takeJustAllowed() && now.running && !now.backgroundAllowed;
+  if (now.phase != TrackerPhase.needsPermission && !askBackground) return;
   if (await Geolocator.checkPermission() == LocationPermission.deniedForever) {
     if (context.mounted) Toast.show(context, 'Location is blocked for NEXORA. Allow it in Settings so your work site arrivals are recorded.', tone: Tone.warning);
     return;

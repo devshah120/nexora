@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/states.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../data/hr_models.dart';
 import '../data/hr_repository.dart';
+import '../../location/location_gate.dart';
 import '../../../core/theme/app_icons.dart';
 
 /// Today's attendance with the one-tap check in / check out. The server
@@ -31,7 +33,21 @@ class _PunchCardState extends ConsumerState<PunchCard> {
   Future<void> _punch() async {
     setState(() => _busy = true);
     try {
-      final (_, message) = await ref.read(hrSelfRepositoryProvider).punch();
+      final Position at;
+      try {
+        at = await Geolocator.getCurrentPosition(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)));
+      } catch (e) {
+        debugPrint('punch location: $e');
+        if (mounted) Toast.show(context, 'Could not get your location. Turn on location and try again.', tone: Tone.warning);
+        await ref.read(locationGateProvider.notifier).check();
+        return;
+      }
+      final (_, message) = await ref.read(hrSelfRepositoryProvider).punch(
+            latitude: at.latitude,
+            longitude: at.longitude,
+            accuracy: at.accuracy.isFinite ? at.accuracy : null,
+            mocked: at.isMocked,
+          );
       ref.invalidate(selfAttendanceProvider);
       if (mounted) Toast.success(context, message);
     } catch (e) {

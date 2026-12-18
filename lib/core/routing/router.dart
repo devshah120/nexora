@@ -29,6 +29,7 @@ import '../../features/inventory/stock_screen.dart';
 import '../../features/masters/master_detail_screen.dart';
 import '../../features/masters/master_form_screen.dart';
 import '../../features/masters/master_list_screen.dart';
+import '../../features/location/location_gate.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/onboarding/onboarding_state.dart';
@@ -70,6 +71,7 @@ class _SessionListenable extends ChangeNotifier {
 final routerProvider = Provider<GoRouter>((ref) {
   final listenable = _SessionListenable();
   ref.listen(sessionProvider, (_, _) => listenable.ping());
+  ref.listen(locationGateProvider, (_, _) => listenable.ping());
   ref.onDispose(listenable.dispose);
 
   return GoRouter(
@@ -91,7 +93,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           return ref.read(onboardedProvider) ? '/login' : '/onboarding';
         case SignedIn(:final me):
           if (me.mustChangePassword) return path == '/change-password' ? null : '/change-password';
-          if (isPublic || path == '/splash') return '/home';
+          // Location first: nothing else opens until it is on.
+          if (needsLocation(me) && !(ref.read(locationGateProvider)?.ok ?? false)) return path == '/location-required' ? null : '/location-required';
+          if (isPublic || path == '/splash' || path == '/location-required') return '/home';
           return null;
       }
     },
@@ -101,6 +105,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     ),
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/location-required', builder: (_, _) => const LocationRequiredScreen()),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/forgot-password', builder: (_, _) => const ForgotPasswordScreen()),

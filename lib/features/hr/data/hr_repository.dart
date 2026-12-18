@@ -19,8 +19,11 @@ class HrSelfRepository {
   Future<MonthAttendance> attendance(int year, int month) async => MonthAttendance.fromJson(await _api.getJson('/api/hr/self/attendance', query: {'year': year, 'month': month}));
 
   /// Check-in or check-out, decided by the server from today's record.
-  Future<(String action, String message)> punch() async {
-    final res = await _api.post('/api/hr/self/punch');
+  /// The phone's position goes with it, for HR.
+  Future<(String action, String message)> punch({required double latitude, required double longitude, double? accuracy, bool mocked = false}) async {
+    final res = await _api.post('/api/hr/self/punch', body: {
+      'location': {'latitude': latitude, 'longitude': longitude, 'accuracy': accuracy, 'mocked': mocked},
+    });
     return (res.json.str('action'), res.message ?? 'Done');
   }
 
